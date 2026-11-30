@@ -109,6 +109,8 @@ def read_note(
         urls.append(share.alternate_url)
     for url in urls:
         try:
+            if kind:
+                (binary.parent / "Volume" / "Temp").mkdir(parents=True, exist_ok=True)
             process = run(
                 [str(binary), "--url", url, *args], cwd=binary.parent, stdin=DEVNULL,
                 capture_output=True, timeout=100 if kind else 40,
@@ -280,6 +282,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--downloader", type=Path, default=DEFAULT_DOWNLOADER)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("downloader-path", help="输出已安装的 XHS-Downloader 路径")
 
     read = commands.add_parser("read", help="批量提取正文和媒体数量")
     read.add_argument("links", nargs="*")
@@ -297,6 +300,10 @@ def main() -> None:
     binary = args.downloader.expanduser().resolve()
     if not which(str(binary)):
         parser.error("未找到可执行的 XHS-Downloader，请检查 --downloader 路径")
+
+    if args.command == "downloader-path":
+        print(binary)
+        return
 
     if args.command == "read":
         text = "\n".join(args.links)
