@@ -16,7 +16,7 @@
 
 ## 本机使用
 
-需要 Python 3.10 或更新版本及单独安装的 XHS-Downloader 2.8。媒体预览还需 FFmpeg，视频抽帧需 ffprobe。将完整的 CLI 安装目录放在 `$HOME/.local/share/xhs-downloader/2.8/`，包含 `XHS-Downloader` 可执行文件及随附库和资源。运行 `downloader-path` 可查看实际路径，其他安装位置在子命令前通过 `--downloader` 指定。已在 macOS Apple Silicon 上实测。[上游发布版](https://github.com/JoeanAmier/XHS-Downloader/releases/tag/2.8)
+需要 Python 3.9 或更新版本（推荐 3.10+）及单独安装的 XHS-Downloader 2.8。媒体预览还需 FFmpeg，视频抽帧需 ffprobe。将完整的 CLI 安装目录放在 `$HOME/.local/share/xhs-downloader/2.8/`，包含 `XHS-Downloader` 可执行文件及随附库和资源。运行 `downloader-path` 可查看实际路径，其他安装位置在子命令前通过 `--downloader` 指定。已在 macOS Apple Silicon 上实测。[上游发布版](https://github.com/JoeanAmier/XHS-Downloader/releases/tag/2.8)
 
 在仓库根目录安装到 Codex。
 

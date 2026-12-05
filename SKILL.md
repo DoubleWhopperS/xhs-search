@@ -7,6 +7,8 @@ description: 按主题检索和批读小红书公开笔记，免登录读取分�
 
 通过公开网页搜索发现笔记，用本机 XHS-Downloader 2.8 和空 Cookie 读取公开笔记。将 `xhs_skill_dir` 设为本 Skill 的实际目录。`downloader-path` 输出脚本使用的 CLI 路径，其他安装位置可在脚本的子命令前传入 `--downloader`。[XHS-Downloader 2.8](https://github.com/JoeanAmier/XHS-Downloader/releases/tag/2.8)
 
+Python 版本：脚本需要 Python 3.9 及以上（注解语法已兼容 3.9），推荐 3.10+。运行前用 `python3 --version` 自查；低于 3.9 或命令不存在时，改用更新的解释器（例如 Homebrew 安装的 `python3`），下文所有 `python3` 均可替换为该解释器的路径。
+
 ## 单条分享链接读正文
 
 用户已有分享链接且只需要标题和正文时，从分享文案提取 URL 设为 `note_url`，保留原始查询参数。
@@ -25,6 +27,8 @@ python3 "$xhs_skill_dir/scripts/xhs_research.py" read --input "$candidate_file"
 ```
 
 网页索引的范围随主题而变。站内搜索的最新、热度与全量结果在这个入口没有保障。遇到候选拿不到正文时，按需补一组有区别的查询，并报告实际找到及读通的篇数。
+
+批读默认对 `timeout` 条目自动串行重试一轮（`--retry 1`，0 关闭）。首轮 `timeout` 多为暂时性网络失败而非内容不可读，重试常能救回大部分，不要把首轮失败率当作通道不可用。结果中的 `retry_attempts` 和 `recovered_by_retry` 记录重试次数与救回篇数，重试过的条目带 `retried` 标记；仍失败的条目按实际状态报告，不要当作已核对。
 
 ## 预览配图或视频帧
 

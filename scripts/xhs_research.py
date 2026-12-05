@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Read public Xiaohongshu notes and prepare selected visual evidence."""
 
+from __future__ import annotations
+
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -288,6 +290,7 @@ def main() -> None:
     read.add_argument("links", nargs="*")
     read.add_argument("--input", type=Path, help="含公开分享链接的 UTF-8 文本")
     read.add_argument("--limit", type=positive_int, default=12)
+    read.add_argument("--retry", type=int, default=1, help="对 timeout 条目串行重试的轮数，0 关闭")
 
     previews = commands.add_parser("preview", help="为选中的图片或视频生成临时预览")
     previews.add_argument("link")
@@ -306,17 +309,40 @@ def main() -> None:
         return
 
     if args.command == "read":
+        if args.retry < 0:
+            parser.error("--retry 不能为负数")
         text = "\n".join(args.links)
         if args.input:
             text += "\n" + args.input.read_text(encoding="utf-8")
         shares = find_shares(text)
         if not shares:
             parser.error("没有找到小红书公开笔记链接")
-        notes = read_batch(binary, shares[:args.limit])
+        shares = shares[:args.limit]
+        notes = read_batch(binary, shares)
+        # read_batch 保序：notes[i] 对应 shares[i]。timeout 多为暂时性网络失败，串行重试可救回。
+        attempts = recovered = 0
+        pending = [i for i, note in enumerate(notes) if note["status"] == "timeout"]
+        for _ in range(args.retry):
+            if not pending:
+                break
+            next_pending = []
+            for i in pending:
+                attempts += 1
+                with TemporaryDirectory(prefix="xhs-read-") as stage:
+                    note = read_note(binary, shares[i], Path(stage))
+                note["retried"] = True
+                if note["status"] == "ok":
+                    recovered += 1
+                elif note["status"] == "timeout":
+                    next_pending.append(i)
+                notes[i] = note
+            pending = next_pending
         result = {
             "candidates": len(shares),
             "processed": len(notes),
             "unique_readable_notes": len({note["note_id"] for note in notes if note["status"] == "ok"}),
+            "retry_attempts": attempts,
+            "recovered_by_retry": recovered,
             "notes": notes,
         }
     else:
